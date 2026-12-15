@@ -55,6 +55,7 @@ import com.shihab.arabicclock.util.gregorianMonths
 import com.shihab.arabicclock.util.hijriDate
 import com.shihab.arabicclock.util.hijriMonths
 import com.shihab.arabicclock.util.occasionsInHijriMonth
+import com.shihab.arabicclock.util.withNumerals
 import java.time.LocalDate
 import java.time.chrono.HijrahDate
 import java.time.temporal.ChronoField
@@ -96,7 +97,6 @@ fun CalendarScreen(settings: ClockSettings) {
         monthOccasions = occasionsInHijriMonth(hijriYear, hijriMonth)
         cells = (0 until length).map { index ->
             val day = index + 1
-            val date = LocalDate.ofEpochDay(first.plus(java.time.temporal.ChronoUnit.DAYS, day.toLong() - 1).toEpochDay())
             CalendarCell(
                 day = day,
                 isToday = hijriYear == todayHijri.get(ChronoField.YEAR) &&
@@ -121,7 +121,7 @@ fun CalendarScreen(settings: ClockSettings) {
             CalendarCell(
                 day = day,
                 isToday = date == today,
-                occasions = occasionsInHijriMonth(hijriYear = hijri.get(ChronoField.YEAR), month = hijriMonth)
+                occasions = occasionsInHijriMonth(hijri.get(ChronoField.YEAR), hijriMonth)
                     .filter { it.day == hijriDay }
                     .map { it.key },
             )
@@ -239,7 +239,8 @@ fun CalendarScreen(settings: ClockSettings) {
                                 DayCell(
                                     cell = cell,
                                     selected = cell != null && cell.day == selectedDay,
-                                    language = settings.language,
+                                    numerals = settings.numerals,
+                                    modifier = Modifier.weight(1f),
                                     onClick = {
                                         if (cell != null) {
                                             selectedDay = if (selectedDay == cell.day) -1 else cell.day
@@ -294,6 +295,7 @@ private fun DayCell(
     cell: CalendarCell?,
     selected: Boolean,
     numerals: com.shihab.arabicclock.data.Numerals,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val background by animateColorAsState(
@@ -312,8 +314,7 @@ private fun DayCell(
     }
 
     Box(
-        modifier = Modifier
-            .weight(1f)
+        modifier = modifier
             .aspectRatio(0.92f)
             .padding(2.dp)
             .clip(CircleShape)
