@@ -59,6 +59,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
 
     implementation("androidx.datastore:datastore-preferences:1.3.0")
+    implementation("androidx.graphics:graphics-shapes:1.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     implementation("androidx.glance:glance-appwidget:1.2.0")

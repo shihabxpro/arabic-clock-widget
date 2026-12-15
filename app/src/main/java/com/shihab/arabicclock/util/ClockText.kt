@@ -60,7 +60,7 @@ fun hijriText(
     val h = hijriDate(date, offsetDays)
     val month = hijriMonths(language)[h.get(ChronoField.MONTH_OF_YEAR) - 1]
     return buildString {
-        append(h.dayOfMonth.withNumerals(numerals))
+        append(h.get(ChronoField.DAY_OF_MONTH).withNumerals(numerals))
         append(' ')
         append(month)
         if (withYear) {
@@ -147,3 +147,21 @@ private val arabicWeekdays =
 
 private val bengaliWeekdays =
     listOf("সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার", "রবিবার")
+
+/** The one or two date lines shown under the clock, following the user's date preference. */
+fun dateLines(
+    date: LocalDate,
+    language: AppLanguage,
+    numerals: com.shihab.arabicclock.data.Numerals,
+    mode: com.shihab.arabicclock.data.DateMode,
+    hijriOffsetDays: Int,
+): List<String> {
+    val hijri = hijriText(date, hijriOffsetDays, language, numerals)
+    val gregorian = gregorianText(date, language, numerals, short = true, withYear = false)
+    return when (mode) {
+        com.shihab.arabicclock.data.DateMode.Hijri -> listOf(hijri)
+        com.shihab.arabicclock.data.DateMode.Gregorian -> listOf(gregorian)
+        com.shihab.arabicclock.data.DateMode.Both -> listOf(hijri, gregorian)
+        com.shihab.arabicclock.data.DateMode.Hidden -> emptyList()
+    }
+}
