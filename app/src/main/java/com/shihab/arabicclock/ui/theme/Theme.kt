@@ -358,6 +358,13 @@ fun ArabicClockTheme(settings: ClockSettings, content: @Composable () -> Unit) {
     }
 }
 
+@Composable
+fun isDarkTheme(settings: ClockSettings): Boolean = when (settings.themeMode) {
+    ThemeMode.System -> isSystemInDarkTheme()
+    ThemeMode.Light -> false
+    ThemeMode.Dark -> true
+}
+
 /** Convenience for previews and for code that only needs the current strings. */
 @Composable
 fun currentStrings(): Strings = LocalStrings.current

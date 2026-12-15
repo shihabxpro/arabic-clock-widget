@@ -18,6 +18,7 @@ class Strings(val language: AppLanguage) {
     }
 
     // Navigation
+    val appName = s("Arabic Clock", "الساعة العربية", "আরবি ঘড়ি")
     val tabHome = s("Home", "الرئيسية", "হোম")
     val tabWidgets = s("Widgets", "الودجات", "উইজেট")
     val tabCustomize = s("Customize", "تخصيص", "কাস্টমাইজ")

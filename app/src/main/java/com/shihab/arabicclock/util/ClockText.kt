@@ -165,3 +165,14 @@ fun dateLines(
         com.shihab.arabicclock.data.DateMode.Hidden -> emptyList()
     }
 }
+
+/** "17:42" / "٥:٤٢" for prayer rows and calendar chips. */
+fun formatClockTime(
+    time: java.time.LocalTime,
+    hour24: Boolean,
+    numerals: Numerals,
+): String {
+    val hour = if (hour24) time.hour else ((time.hour + 11) % 12) + 1
+    return "${hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}"
+        .withNumerals(numerals)
+}
