@@ -10,8 +10,11 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Home
@@ -26,17 +29,19 @@ import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shihab.arabicclock.data.ClockSettings
@@ -65,8 +70,8 @@ fun ArabicClockApp(repository: SettingsRepository) {
     val context = LocalContext.current
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
 
-    // A single ticker for the whole app: once a second when seconds are on, otherwise every
-    // few seconds so the minute flips close to the real minute without burning battery.
+    // One ticker for the whole app: every second when seconds are shown, otherwise every five
+    // seconds so the minute flips close to the real minute without waking the CPU constantly.
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(settings.showSeconds) {
         while (true) {
@@ -93,9 +98,11 @@ fun ArabicClockApp(repository: SettingsRepository) {
         val dark = isDarkTheme(settings)
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !dark
-            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !dark
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !dark
+            controller.isAppearanceLightNavigationBars = !dark
         }
+
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
@@ -133,58 +140,66 @@ fun ArabicClockApp(repository: SettingsRepository) {
                 }
             },
         ) { innerPadding ->
-            Box(modifier = Modifier.fillMaxSize().padding(bottom = innerPadding.calculateBottomPadding())) {
-                AnimatedContent(
-                    targetState = tab,
-                    transitionSpec = {
-                        val forward = targetState.ordinal > initialState.ordinal
-                        val offset = if (forward) 1 else -1
-                        (
-                            fadeIn(tween(220)) + slideInHorizontally(tween(260)) { width ->
-                                offset * width / 12
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = innerPadding.calculateBottomPadding()),
+            ) {
+                // Keep the reading column comfortable on tablets and foldables.
+                val contentWidth = if (maxWidth > 840.dp) 720.dp else maxWidth
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    Box(modifier = Modifier.widthIn(max = contentWidth).fillMaxHeight()) {
+                        AnimatedContent(
+                            targetState = tab,
+                            transitionSpec = {
+                                val forward = targetState.ordinal > initialState.ordinal
+                                val direction = if (forward) 1 else -1
+                                (
+                                    fadeIn(tween(220)) +
+                                        slideInHorizontally(tween(260)) { width -> direction * width / 12 }
+                                    ).togetherWith(
+                                    fadeOut(tween(160)) +
+                                        slideOutHorizontally(tween(220)) { width -> -direction * width / 12 },
+                                )
+                            },
+                            label = "tabContent",
+                        ) { current ->
+                            when (current) {
+                                Tab.Home -> HomeScreen(
+                                    settings = settings,
+                                    now = now,
+                                    onOpenCustomize = { tab = Tab.Customize },
+                                    onOpenWidgets = { tab = Tab.Widgets },
+                                    onAddWidget = {
+                                        val added = requestPinWidget(context, settings.widgetFace)
+                                        Toast.makeText(
+                                            context,
+                                            if (added) strings.widgetAdded else strings.widgetPinUnsupported,
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    },
+                                )
+                                Tab.Widgets -> WidgetsScreen(
+                                    settings = settings,
+                                    now = now,
+                                    onSelectFace = { update(settings.copy(widgetFace = it)) },
+                                )
+                                Tab.Customize -> CustomizeScreen(
+                                    settings = settings,
+                                    now = now,
+                                    onUpdate = update,
+                                )
+                                Tab.Calendar -> CalendarScreen(settings = settings)
+                                Tab.Settings -> SettingsScreen(
+                                    settings = settings,
+                                    onUpdate = update,
+                                    onRefreshWidgets = {
+                                        scope.launch { refreshWidgets(context) }
+                                        Toast.makeText(context, strings.widgetAdded, Toast.LENGTH_SHORT).show()
+                                    },
+                                )
                             }
-                            ).togetherWith(
-                            fadeOut(tween(160)) + slideOutHorizontally(tween(220)) { width ->
-                                -offset * width / 12
-                            },
-                        )
-                    },
-                    label = "tabContent",
-                ) { current ->
-                    when (current) {
-                        Tab.Home -> HomeScreen(
-                            settings = settings,
-                            now = now,
-                            onOpenCustomize = { tab = Tab.Customize },
-                            onOpenWidgets = { tab = Tab.Widgets },
-                            onAddWidget = {
-                                val added = requestPinWidget(context, settings.widgetFace)
-                                Toast.makeText(
-                                    context,
-                                    if (added) strings.widgetAdded else strings.widgetPinUnsupported,
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                            },
-                        )
-                        Tab.Widgets -> WidgetsScreen(
-                            settings = settings,
-                            now = now,
-                            onSelectFace = { update(settings.copy(widgetFace = it)) },
-                        )
-                        Tab.Customize -> CustomizeScreen(
-                            settings = settings,
-                            now = now,
-                            onUpdate = update,
-                        )
-                        Tab.Calendar -> CalendarScreen(settings = settings)
-                        Tab.Settings -> SettingsScreen(
-                            settings = settings,
-                            onUpdate = update,
-                            onRefreshWidgets = {
-                                scope.launch { refreshWidgets(context) }
-                                Toast.makeText(context, strings.widgetAdded, Toast.LENGTH_SHORT).show()
-                            },
-                        )
+                        }
                     }
                 }
             }

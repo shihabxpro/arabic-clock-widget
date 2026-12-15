@@ -106,7 +106,9 @@ fun CalendarScreen(settings: ClockSettings) {
             )
         }
         title = "${hijriMonths(settings.language)[hijriMonth - 1]} ${hijriYear.withNumerals(settings)}"
-        subtitle = gregorianMonths(settings.language)[gregMonth - 1]
+        val hijriFirst = LocalDate.ofEpochDay(HijrahDate.of(hijriYear, hijriMonth, 1).toEpochDay())
+        subtitle = "${gregorianMonths(settings.language)[hijriFirst.monthValue - 1]} " +
+            hijriFirst.year.withNumerals(settings)
     } else {
         val first = LocalDate.of(gregYear, gregMonth, 1)
         val length = first.lengthOfMonth()
