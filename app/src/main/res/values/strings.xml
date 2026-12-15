@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">আরবি ঘড়ি</string>
-    <string name="widget_description">আরবি সংখ্যায় সময় দেখায়</string>
+    <string name="app_name">Arabic Clock</string>
+    <string name="widget_digital_label">Arabic Clock · Digital</string>
+    <string name="widget_analog_label">Arabic Clock · Analog</string>
+    <string name="widget_date_label">Arabic Clock · Date</string>
+    <string name="widget_digital_desc">Large digital clock with Arabic-Indic numerals and today\'s Hijri and Gregorian dates.</string>
+    <string name="widget_analog_desc">An elegant analog clock face with today\'s date.</string>
+    <string name="widget_date_desc">Today\'s Hijri and Gregorian dates in a compact card.</string>
 </resources>

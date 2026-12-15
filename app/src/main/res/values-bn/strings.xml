@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">আরবি ঘড়ি</string>
+    <string name="widget_digital_label">আরবি ঘড়ি · ডিজিটাল</string>
+    <string name="widget_analog_label">আরবি ঘড়ি · অ্যানালগ</string>
+    <string name="widget_date_label">আরবি ঘড়ি · তারিখ</string>
+    <string name="widget_digital_desc">আরবি সংখ্যায় বড় ডিজিটাল ঘড়ি, সাথে হিজরি ও গ্রেগরিয়ান তারিখ।</string>
+    <string name="widget_analog_desc">সুন্দর অ্যানালগ ঘড়ি, সাথে আজকের তারিখ।</string>
+    <string name="widget_date_desc">ছোট কার্ডে আজকের হিজরি ও গ্রেগরিয়ান তারিখ।</string>
+</resources>

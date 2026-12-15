@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">الساعة العربية</string>
+    <string name="widget_digital_label">الساعة العربية · رقمي</string>
+    <string name="widget_analog_label">الساعة العربية · عقارب</string>
+    <string name="widget_date_label">الساعة العربية · تاريخ</string>
+    <string name="widget_digital_desc">ساعة رقمية كبيرة بالأرقام العربية مع التاريخ الهجري والميلادي.</string>
+    <string name="widget_analog_desc">ساعة عقارب أنيقة مع تاريخ اليوم.</string>
+    <string name="widget_date_desc">التاريخ الهجري والميلادي في بطاقة صغيرة.</string>
+</resources>
